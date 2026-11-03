@@ -1,6 +1,6 @@
 """Simulate increasing loads on a mechanical component.
 
-Programmer: [Your name]
+Programmer: Michael Friesen
 Course: ENSC 201, Fall 2026
 Programming Assignment #5
 Version: 1.0

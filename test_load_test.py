@@ -1,6 +1,6 @@
 """Verify calculations, stress boundaries, and load-test loop behavior.
 
-Programmer: [Your name]
+Programmer: Michael Friesen
 Course: ENSC 201, Fall 2026
 Programming Assignment #5
 Version: 1.0
