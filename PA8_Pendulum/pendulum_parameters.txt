@@ -1,0 +1,8 @@
+length=1.0
+initial_angle_degrees=30
+gravity=9.8
+time_step=0.05
+maximum_time=60
+minimum_angular_velocity=0.02
+friction_coefficient=0.99
+initial_angular_velocity=0.0
