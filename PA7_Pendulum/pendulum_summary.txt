@@ -1,0 +1,18 @@
+Pendulum Simulation Summary
+Michael Friesen | ENSC 201 PA7
+
+Input parameters:
+  length: 1
+  initial_angle_degrees: 30
+  gravity: 9.8
+  time_step: 0.05
+  maximum_time: 60
+  minimum_angular_velocity: 0.02
+  friction_coefficient: 0.99
+  initial_angular_velocity: 0
+
+Time to threshold: 44.600000 s
+Complete swings: 22
+Equilibrium crossings: 45
+Final simulation time: 44.600000 s
+Stopping reason: angular speed at equilibrium crossing reached threshold
