@@ -1,0 +1,13 @@
+Lake Arthur Water Quality Summary
+Prepared by Michael Friesen
+Measurement: Temp(C)
+Count: 14527
+Mean: 11.27
+Minimum: 2.19
+Maximum: 25.69
+Population standard deviation: 6.70
+
+Blank, nonnumeric, nonfinite, and invalid coded readings excluded.
+Sensor columns exclude entire documented bad-data date ranges:
+2018-11-16 through 2019-07-25; 2019-09-03 through 2019-09-16.
+These date exclusions do not apply to battery voltage.
