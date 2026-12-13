@@ -506,7 +506,7 @@ def write_summary(filename, parameters, results):
     )
     with open(filename, "w", encoding="utf-8") as output:
         output.write("Three-Joint Robot Arm Simulation Summary\n")
-        output.write("ENSC 201 Final Project | Draft results for review\n\n")
+        output.write("ENSC 201 Final Project | Michael Friesen | December 12, 2026\n\n")
         output.write("Parameters and units:\n")
         for key in VECTOR_KEYS:
             unit = {
@@ -1018,9 +1018,17 @@ def main():
     else:
         raise ValueError("Choose report, custom, console, or controls.")
 
-    # Each scenario gets its own files. Custom runs never replace the baseline.
+    # The report saves baseline files; custom results are displayed without extra files.
     parameters = read_parameters(parameter_file)
     results = run_simulation(parameters)
+    if mode == "custom":
+        metrics = results["metrics"]
+        print(
+            f"Custom run: {metrics['stop_reason']} at "
+            f"{metrics['final_time_s']:.3f} s; "
+            f"arrivals: {metrics['arrival_count']}/3."
+        )
+        return
     write_summary(f"{output_prefix}_summary.txt", parameters, results)
     write_trajectory(f"{output_prefix}_trajectory.csv", results)
     print(

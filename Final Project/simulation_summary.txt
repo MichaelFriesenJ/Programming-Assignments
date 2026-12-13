@@ -1,5 +1,5 @@
 Three-Joint Robot Arm Simulation Summary
-ENSC 201 Final Project | Draft results for review
+ENSC 201 Final Project | Michael Friesen | December 12, 2026
 
 Parameters and units:
   lengths_m (m): [0.8, 0.6, 0.4]
