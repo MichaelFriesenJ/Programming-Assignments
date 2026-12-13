@@ -1,6 +1,6 @@
 Three-Joint Robot Arm Simulator
 Michael Friesen
-December 12, 2026
+December 13, 2026
 
 This is a front-facing 2D arm with three connected links. Target angles control
 the shoulder, elbow, and wrist; torque, inertia, and damping determine how the

@@ -506,7 +506,7 @@ def write_summary(filename, parameters, results):
     )
     with open(filename, "w", encoding="utf-8") as output:
         output.write("Three-Joint Robot Arm Simulation Summary\n")
-        output.write("ENSC 201 Final Project | Michael Friesen | December 12, 2026\n\n")
+        output.write("ENSC 201 Final Project | Michael Friesen | December 13, 2026\n\n")
         output.write("Parameters and units:\n")
         for key in VECTOR_KEYS:
             unit = {
