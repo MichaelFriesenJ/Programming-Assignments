@@ -1,0 +1,45 @@
+ENSC 201 Mid-Project Check-In Record
+====================================
+
+Checkpoint status
+-----------------
+
+The smallest useful prototype is now implemented in simulation.py. It reads a
+key=value configuration, computes the connected arm geometry, advances the
+six states using torque and inertia, records arrivals, applies a sustained
+whole-arm stop test, and writes a CSV trajectory and text summary.
+
+Frozen baseline
+---------------
+
+simulation_parameters.txt is the check-in baseline and is also the final
+report's baseline. Its settings are not changed for the custom comparison.
+The custom file changes only the shoulder damping from 2.0 to 3.0 and elbow
+damping from 1.3 to 2.0 N*m*s/rad. Both scenarios retain the same target,
+initial state, time step, and other settings.
+
+Evidence and remaining work
+---------------------------
+
+The implementation has 24 passing focused pytest tests, including independently
+calculated geometry, torque, and one-step values. The baseline prototype has
+generated simulation_summary.txt and simulation_trajectory.csv. Time-step
+sensitivity has been compared at 0.002 s and 0.001 s: the sampled settling
+times differ by 0.003 s; the three sampled arrival confirmation times differ
+by at most 0.003 s; and maximum endpoint-history separation over their shared
+time interval is about 0.000556 m.
+
+The final work still includes the saved notebook report and animations,
+custom-scenario outputs, structure chart, complete study materials, and a
+separate check of the GUI on a machine with a desktop Matplotlib backend.
+Passing tests do not establish full real-world accuracy.
+
+Final completion update
+-----------------------
+
+The two scenario summaries/CSVs, structure_chart.png, and the five-main-section
+simulation_analysis.ipynb with saved figure and animation outputs were then
+generated. The notebook was executed from a fresh Python kernel with all code
+cells completing. The desktop GUI remains visually unverified because this
+environment has not been used to click through its window. Slider, Move, Reset,
+and timeout-lockout callbacks were smoke-tested with headless Matplotlib.

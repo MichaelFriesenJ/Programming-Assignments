@@ -1,0 +1,54 @@
+Robot Arm Teacher-Style Question Answer Key
+==========================================
+
+Use this after attempting the questions in study_guide.txt.
+
+1. Why are there three DOF but six states?
+   The three relative joint angles define the pose. Each angle also has an
+   angular velocity, so there are six evolving values in the simulator.
+
+2. Why does changing q1 move the elbow and wrist too?
+   The links are connected in sequence. q1 contributes to each downstream
+   link's world-facing orientation, so rotating the shoulder carries the
+   attached elbow and wrist links with it.
+
+3. Why do the relative angles add to make absolute link angles?
+   Each q is measured from the preceding link. To express all link directions
+   from the fixed base x axis, add the successive local rotations:
+   phi1=q1, phi2=q1+q2, phi3=q1+q2+q3.
+
+4. What physical effect does damping represent?
+   The torque -b*w points opposite angular velocity, reducing motion in this
+   simplified model. It is a viscous damping/controller approximation, not a
+   detailed model of every friction effect or a real motor.
+
+5. Why does a target slider not set the actual joint angle?
+   A slider changes the command target. The controller calculates torque and
+   the simulation updates velocity and angle over time. Directly setting q
+   would teleport the joint and skip the simulated physics.
+
+6. Why does arrival require both angle and speed to be small?
+   A joint can pass through the target angle while moving quickly. Checking
+   both angle error and speed, then requiring an uninterrupted dwell, avoids
+   counting that brief pass as a completed arrival.
+
+7. Why is there also an endpoint check for whole-arm settling?
+   Joint errors alone do not fully express endpoint position. The whole-arm
+   stop rule therefore checks all three joints and separately checks that the
+   computed endpoint is close enough to the target endpoint.
+
+8. What physical effects were deliberately left out?
+   Gravity is assumed ideally compensated, and each joint uses a constant
+   effective inertia. The model omits full changing mass matrices, Coriolis
+   effects, collisions, hard stops, backlash, and motor saturation.
+
+9. Why is velocity updated before angle?
+   This is the chosen semi-implicit Euler update: calculate acceleration from
+   the old state, update velocity, then advance angle using the new velocity.
+   It is a simple approximate time-stepping method.
+
+10. What does the more-damped scenario demonstrate, and what can it not prove?
+    It shows the measured response for two increased damping values while
+    keeping the scenario otherwise fixed. It does not prove that the custom
+    setting is globally optimal or that the simplified simulation predicts a
+    real industrial robot exactly.

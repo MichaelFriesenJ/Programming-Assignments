@@ -1,0 +1,30 @@
+Three-Joint Robot Arm Simulation Summary
+ENSC 201 Final Project | Draft results for review
+
+Parameters and units:
+  lengths_m (m): [0.8, 0.6, 0.4]
+  inertias_kg_m2 (kg*m^2): [0.3, 0.18, 0.08]
+  stiffnesses_Nm_per_rad (N*m/rad): [3.0, 2.0, 1.0]
+  damping_Nm_s_per_rad (N*m*s/rad): [3.0, 2.0, 0.6]
+  initial_angles_rad (rad): [0.0, 0.0, 0.0]
+  initial_angular_velocities_rad_per_s (rad/s): [0.0, 0.0, 0.0]
+  target_angles_rad (rad): [0.6, -0.7, 0.5]
+  time_step_s (s): 0.002
+  total_time_s (s): 15.0
+  angle_threshold_rad (rad): 0.01
+  angular_speed_threshold_rad_per_s (rad/s): 0.02
+  endpoint_threshold_m (m): 0.01
+  arrival_duration_s (s): 0.25
+  settle_duration_s (s): 0.75
+  coupling_Nm_per_rad (N*m/rad): 0.05
+
+Results:
+  Whole-arm threshold time: 4.380000 s
+  Arrival count: 3 / 3
+  Joint 1 arrival confirmation: 3.868000 s
+  Joint 2 arrival confirmation: 3.880000 s
+  Joint 3 arrival confirmation: 1.940000 s
+  Final simulation time: 4.380000 s
+  Stop reason: settled
+  Maximum endpoint error: 0.574654 m
+  Endpoint target (x, y): (1.625695, 0.547581) m

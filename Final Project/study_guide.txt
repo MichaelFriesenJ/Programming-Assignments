@@ -1,0 +1,184 @@
+Robot Arm Study Guide
+====================
+
+Main idea
+---------
+
+The arm has three relative joint angles q1, q2, q3 and three angular
+velocities w1, w2, w3. That is three degrees of freedom (three independently
+adjustable joint coordinates), but six state values because every coordinate
+also has a rate of motion. Targets are inputs, not evolving states.
+
+Why the shoulder moves everything
+---------------------------------
+
+The elbow's world-facing angle is q1+q2. The wrist link's world-facing angle
+is q1+q2+q3. Moving q1 rotates every link after the shoulder because those
+links are attached in sequence. The angles are relative angles, so they add
+when converting each local link direction into the shared world direction.
+
+Function study guide
+--------------------
+
+read_parameters: reads numeric key=value lines and checks their format.
+validate_parameters: rejects missing, extra, non-finite, or invalid settings.
+forward_kinematics: adds relative angles and places each rigid link endpoint.
+calculate_endpoint: returns the last point from the same geometry function.
+calculate_torques: calculates spring-like target torque, viscous damping, and
+    the small neighboring-error controller term from one old state.
+calculate_accelerations: divides each torque by its constant effective inertia.
+step_state: updates all velocities, then all angles, using semi-implicit Euler.
+create_arrival_tracker: starts three separate arrival timers and count flags.
+update_arrivals: confirms each joint once after angle and speed remain in band.
+create_settle_tracker: starts the independent whole-arm stop timer.
+update_settling: checks all joint bands and endpoint distance continuously.
+run_simulation: records time-zero and accepted time steps, events, and metrics.
+write_summary: stores baseline/custom settings and human-readable metrics.
+write_trajectory: writes unit-labeled columns, including initial and final rows.
+plot_scenario: creates angle, velocity, and phase-space report panels.
+make_report_animation: displays saved physical samples and synchronized error.
+run_console_move: accepts three degree targets without a GUI.
+show_controls: connects ordinary Matplotlib callbacks to sliders and buttons.
+draw_structure_chart: saves the module's call-flow diagram.
+main: selects report, console, or slider-control mode from command-line options.
+
+Why six states?
+---------------
+
+Each of the three joints needs its angle to say where it is and its angular
+velocity to say how quickly it is moving. The velocities matter because
+damping and stopping depend on motion, not only position.
+
+Why damping?
+------------
+
+The torque -b*w points opposite angular velocity. It removes motion from this
+simple model so the arm approaches a target without deliberate repeated
+swinging. Increasing damping changes the response; it does not necessarily
+make the arm arrive sooner.
+
+Why do sliders set targets?
+---------------------------
+
+A slider is a command to the motor model. The actual angle changes only after
+the simulation calculates torque, acceleration, new velocity, and new angle.
+If the slider directly changed q, it would teleport the arm and skip physics.
+
+Why check angle and speed for arrival?
+--------------------------------------
+
+A joint can pass near its target while moving quickly. Checking both its
+position error and speed, then requiring an uninterrupted dwell, avoids
+counting a fast pass as an arrival. The whole arm has a separate timer and
+also checks the endpoint's distance from its target location.
+
+Gravity and simplified physics
+------------------------------
+
+The model assumes ideal gravity compensation: an ideal counterbalance or
+controller cancels gravity torque at each pose. Gravity still exists in a real
+vertical arm. The simulation also uses constant effective inertias and omits
+changing mass matrices, Coriolis effects, collisions, hard stops, backlash,
+and motor saturation. The small coupling term is controller coordination,
+not a full mechanical coupling equation.
+
+Worked numerical step (independent arithmetic)
+----------------------------------------------
+
+Use q=[0.1,-0.2,0.3] rad, target=[0,0,0] rad,
+w=[0.4,-0.5,0.2] rad/s, J=[0.30,0.18,0.08] kg*m^2,
+k=[2,3,4] N*m/rad, b=[0.5,0.25,0.1] N*m*s/rad, kc=0.2 N*m/rad,
+and dt=0.01 s.
+
+1. Errors are e=q-target=[0.1,-0.2,0.3] rad.
+2. Shoulder torque:
+       tau1 = -2(0.1) - 0.5(0.4) - 0.2(0.1-(-0.2))
+            = -0.20 - 0.20 - 0.06 = -0.46 N*m.
+3. Elbow torque:
+       tau2 = -3(-0.2) - 0.25(-0.5)
+              - 0.2(2(-0.2)-0.1-0.3)
+            = 0.60 + 0.125 + 0.16 = 0.885 N*m.
+4. Wrist torque:
+       tau3 = -4(0.3) - 0.1(0.2) - 0.2(0.3-(-0.2))
+            = -1.20 - 0.02 - 0.10 = -1.32 N*m.
+5. alpha=tau/J gives approximately
+       [-1.533333, 4.916667, -16.5] rad/s^2.
+6. New velocities w+alpha*dt are
+       [0.384667, -0.450833, 0.035] rad/s.
+7. Semi-implicit Euler uses those NEW velocities for q_new=q+w_new*dt:
+       [0.103846667, -0.204508333, 0.300350] rad.
+
+Independent check: multiplying each listed acceleration by 0.01 and adding it
+to the old velocity gives the listed new velocity. Multiplying each new
+velocity by 0.01 and adding it to the old angle gives the listed new angle.
+This hand calculation is also covered by test_hand_calculated_neighbor_coupled
+_torques_and_one_step.
+
+Worked endpoint transformation
+------------------------------
+
+For lengths [0.8,0.6,0.4] m and the new angles above, absolute link angles are
+phi1=0.103846667, phi2=-0.100661667, phi3=0.199688333 rad. Starting from
+p0=(0,0), add L1(cos(phi1),sin(phi1)), then L2(cos(phi2),sin(phi2)), then
+L3(cos(phi3),sin(phi3)). The successive points are approximately
+p1=(0.795690,0.082928) m, p2=(1.392653,0.022633) m, and
+p3=(1.784704,0.101979) m. These values come from direct sine/cosine
+arithmetic applied link by link; p3 is the endpoint.
+
+Workflow diagram
+----------------
+
+parameter file -> validate settings -> run_simulation
+    -> calculate torque -> calculate acceleration -> update velocity/angle
+    -> calculate geometry -> update joint events and whole-arm stop timer
+    -> save trajectory/summary -> plot and animate stored samples
+
+Glossary
+--------
+
+DOF: degrees of freedom; the number of independent joint coordinates.
+Relative angle: a joint's angle measured from the preceding link.
+Absolute angle: the link's direction measured from the fixed x axis.
+Torque: rotational push, measured here in N*m.
+Inertia: resistance to angular acceleration, approximated here by J.
+Damping: velocity-opposing motor torque.
+Target error: actual relative angle minus commanded angle.
+Endpoint: the end of link 3, found by forward geometry.
+Semi-implicit Euler: update velocity first, then use new velocity for angle.
+Arrival: one joint stays within its angle and speed limits for a dwell time.
+Settled: all joints and endpoint remain in bounds for the whole-arm dwell.
+Phase portrait: a plot of joint-1 speed against joint-1 angle.
+
+Teacher-style questions and answer key
+--------------------------------------
+
+Try to answer aloud before reading the answer key.
+
+1. Why are there three DOF but six states?
+2. Why does changing q1 move the elbow and wrist too?
+3. Why do the relative angles add to make absolute link angles?
+4. What physical effect does damping represent in this simplified model?
+5. Why does a target slider not set the actual joint angle?
+6. Why does arrival require both angle and speed to be small?
+7. Why is there also an endpoint check for whole-arm settling?
+8. What physical effects were deliberately left out?
+9. Why is the velocity updated before the angle in this time-stepping rule?
+10. What does the more-damped scenario demonstrate, and what can it not prove?
+
+Answer explanations are provided separately in answer_key.txt. Try answering
+aloud first, then use that file to check your reasoning.
+
+Explain it in your own words
+----------------------------
+
+Write or say your own explanations before presenting:
+
+How do the three targets influence the torque? _____________________________
+
+Why is the arm connected rather than three independent sticks? _____________
+
+What does one simulation loop iteration calculate? ________________________
+
+How do the joint-arrival and whole-arm stop rules differ? __________________
+
+What did the two measured scenarios show? _________________________________

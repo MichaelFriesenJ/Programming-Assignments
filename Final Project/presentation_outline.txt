@@ -1,0 +1,62 @@
+Presentation Preparation Outline
+=================================
+
+Student: [confirm name]    Date: [fill in]    Time limit: [ask instructor]
+
+1. What I built
+   Introduce the front-view 2D, three-link arm, three relative target sliders,
+   Move and Reset, and the separate engineering report notebook.
+
+2. Why there are three degrees of freedom
+   The shoulder, elbow, and wrist angles are the three independent coordinates.
+   Each also has an angular velocity, so the model carries six states.
+
+3. What each state means
+   q1, q2, q3 are relative angles in radians. w1, w2, w3 are their angular
+   velocities in rad/s. Explain that targets are parameters, not states.
+
+4. How errors create motion
+   Show e=q-target and one motor torque term. Explain that target-restoring
+   torque, damping, and the small neighboring-error coordination term are
+   divided by effective inertia to find angular acceleration.
+
+5. How the loop calculates motion
+   Explain old state -> torque -> acceleration -> all new velocities -> all
+   new angles. Mention the semi-implicit Euler time step and its approximate
+   nature.
+
+6. How the arm is drawn
+   Show phi1=q1, phi2=q1+q2, phi3=q1+q2+q3. Starting at p0=(0,0), draw each
+   link from its prior point using its absolute angle. The final point p3 is
+   the endpoint.
+
+7. How arrival and settlement differ
+   A joint's event is counted once after its angle error and speed stay in
+   bounds for 0.25 s. Whole-arm stopping checks all three joints plus endpoint
+   distance, held for 0.75 s. Otherwise the run stops at 15 s.
+
+8. What the two scenarios show
+   Use the executed notebook values, not memory. Both cases use the same
+   initial state/targets; custom b1=3.0 and b2=2.0 compared with baseline
+   b1=2.0 and b2=1.3 N*m*s/rad. Describe their measured times, event counts,
+   and plots without claiming global optimization.
+
+   Measured result to check against the notebook: baseline settlement was
+   2.852 s; the more-damped case settled at 4.380 s. Both had 3/3 confirmed
+   joint arrivals. Maximum endpoint error was 0.574654 m in each run, at the
+   initial pose; this is not the final endpoint error.
+
+9. Simplifications and limitations
+   Ideal gravity compensation, constant effective inertias, no changing mass
+   matrix, Coriolis terms, collision, hard stops, backlash, or saturation.
+   Numerical steps and the controller are approximations, not full robot
+   dynamics.
+
+10. Demonstration
+    Preferred: run the local slider controls, move a target, and explain the
+    physical trajectory. Fallback: play a saved notebook animation. Disclose
+    that the GUI requires a working desktop Matplotlib backend.
+
+Practice questions are in study_guide.txt. Review each answer, then explain
+the ideas without reading. Do not claim that the presenter has understood
+material that has not been practiced.
